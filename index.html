@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PlayBit Memory Match — a retro handheld memory card game. Flip the cards, match every pair, and beat your best score.">
+  <meta name="theme-color" content="#C9C3BC">
+  <title>PLAYBIT — Memory Match</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F26419'/%3E%3Cpath d='M32 10c1.5 12 8 18.5 20 22-12 3.5-18.5 10-20 22-1.5-12-8-18.5-20-22 12-3.5 18.5-10 20-22Z' fill='%23F5F3EE'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="page" id="page">
+    <div class="watermark watermark--top" aria-hidden="true">RETRO</div>
+    <div class="watermark watermark--bottom" aria-hidden="true">PLAY MORE</div>
+
+    <main class="console" id="app" aria-label="PlayBit memory match console">
+      <header class="console__top">
+        <div class="difficulty" role="group" aria-label="Difficulty">
+          <button class="diff-pill is-active" type="button" data-difficulty="easy" aria-pressed="true" title="4 × 3 grid · 6 pairs">EASY</button>
+          <button class="diff-pill" type="button" data-difficulty="medium" aria-pressed="false" title="4 × 4 grid · 8 pairs">MEDIUM</button>
+          <button class="diff-pill" type="button" data-difficulty="hard" aria-pressed="false" title="6 × 4 grid · 12 pairs">HARD</button>
+        </div>
+
+        <div class="brand">
+          <svg class="brand__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.4c.8 5.7 4 8.8 9.6 9.6-5.6.8-8.8 4-9.6 9.6-.8-5.6-4-8.8-9.6-9.6 5.6-.8 8.8-3.9 9.6-9.6Z" fill="currentColor"/>
+          </svg>
+          <h1 class="brand__name">PLAYBIT</h1>
+        </div>
+      </header>
+
+      <section class="screen" aria-label="Game readouts">
+        <div class="screen__topline">
+          <span class="screen__label">
+            <span class="screen__led" aria-hidden="true"></span>
+            STAGE 01
+            <span class="screen__mode" id="screenMode">EASY · 4 × 3</span>
+          </span>
+          <span class="screen__status" id="statusMessage" role="status" aria-live="polite" aria-atomic="true">Find all 6 pairs</span>
+        </div>
+
+        <dl class="hud">
+          <div class="hud__item">
+            <dt class="hud__label">MOVES</dt>
+            <dd class="hud__value" id="movesValue">00</dd>
+          </div>
+          <div class="hud__item">
+            <dt class="hud__label">TIME</dt>
+            <dd class="hud__value" id="timerValue">00:00</dd>
+          </div>
+          <div class="hud__item">
+            <dt class="hud__label">MATCHES</dt>
+            <dd class="hud__value" id="matchesValue">0 / 6</dd>
+          </div>
+          <div class="hud__item hud__item--best">
+            <dt class="hud__label">BEST</dt>
+            <dd class="hud__value hud__value--best" id="bestValue">--:--</dd>
+            <dd class="hud__meta" id="bestMeta">No record</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="board-wrap" aria-label="Card board">
+        <div class="board" id="board" data-difficulty="easy" role="group" aria-label="Easy memory game board, 4 by 3"></div>
+      </section>
+
+      <footer class="console__bottom">
+        <div class="controls">
+          <button class="pill pill--orange" id="newGameBtn" type="button">
+            <svg class="pill__icon icon-restart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>NEW GAME</span>
+          </button>
+          <button class="pill pill--white" id="resetBestBtn" type="button">
+            <svg class="pill__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h16"/>
+              <path d="M9 7V4.8h6V7"/>
+              <path d="m6.8 7 .9 12.2h8.6L17.2 7"/>
+              <path d="M10.2 11v4.4M13.8 11v4.4"/>
+            </svg>
+            <span>RESET BEST</span>
+          </button>
+        </div>
+
+        <div class="console__hardware">
+          <span class="console__unit">
+            <span class="power-dot" aria-hidden="true"></span>
+            /01 MEMORY UNIT
+          </span>
+          <span class="speaker" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i>
+          </span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal" id="winModal" hidden>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="winTitle" aria-describedby="winMessage">
+      <button class="modal__close" id="closeModalBtn" type="button" aria-label="Close results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+
+      <div class="win-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2.4c.8 5.7 4 8.8 9.6 9.6-5.6.8-8.8 4-9.6 9.6-.8-5.6-4-8.8-9.6-9.6 5.6-.8 8.8-3.9 9.6-9.6Z" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <p class="modal__eyebrow">PLAYBIT ARCADE · RESULT</p>
+      <h2 class="win-title" id="winTitle">STAGE CLEAR</h2>
+      <p class="win-message" id="winMessage">Flawless run — every pair locked in. The arcade is yours.</p>
+
+      <div class="stars" id="winStars" role="img" aria-label="3 out of 3 stars">
+        <span class="star" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5Z"/></svg>
+        </span>
+        <span class="star" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5Z"/></svg>
+        </span>
+        <span class="star" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5Z"/></svg>
+        </span>
+      </div>
+
+      <div class="win-stats">
+        <div class="win-stat">
+          <span class="win-stat__label">FINAL TIME</span>
+          <strong class="win-stat__value" id="winTime">00:00</strong>
+        </div>
+        <div class="win-stat">
+          <span class="win-stat__label">TOTAL MOVES</span>
+          <strong class="win-stat__value" id="winMoves">0</strong>
+        </div>
+      </div>
+
+      <div class="win-record">
+        <span class="new-best" id="winNewBest" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5Z" fill="currentColor"/></svg>
+          NEW BEST
+        </span>
+        <span class="best-note" id="winBestNote">BEST RUN · 00:00 · 0 MOVES</span>
+      </div>
+      <p class="win-footnote" id="winFootnote">3 stars at 9 moves or fewer</p>
+
+      <button class="pill pill--orange pill--wide" id="playAgainBtn" type="button">
+        <svg class="pill__icon icon-restart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>PLAY AGAIN</span>
+      </button>
+    </div>
+  </div>
+</body>
+</html>
